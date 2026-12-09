@@ -11,4 +11,5 @@ class UserAdmin(BaseUserAdmin):
     )
     list_display = ("username", "last_name", "first_name", "employee", "is_staff")
 
+
 # Register your models here.

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+
 # import os
 # from dotenv import load_dotenv
 # load_dotenv()
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "django_filters",
     "employees",
     "accounts",
 ]
@@ -87,7 +89,6 @@ DATABASES = {
     "default": env.db("DATABASE_URL"),
 }
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
-
 
 
 # Password validation
@@ -153,4 +154,3 @@ LOGGING = {
         "employees": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
     },
 }
-
