@@ -1,7 +1,7 @@
 cd lab-1
 venv\Scripts\activate
 python manage.py runserver - запуск сервера
-docker compose up -d - поднимаем базу 
+docker compose up -d - поднимаем базу
 
 Получить одного сотрудника по id, обновить и удалить:
 curl http://127.0.0.1:8000/api/employees/1/
