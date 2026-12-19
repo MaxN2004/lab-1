@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "employees",
     "accounts",
     "catalog",
+    "cart",
+    "orders",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -77,6 +79,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "catalog.context_processors.categories",
+                "cart.context_processors.cart",
             ],
         },
     },
@@ -168,5 +171,13 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "employees": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        "orders": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
     },
 }
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST", default="mailpit")
+EMAIL_PORT = env.int("EMAIL_PORT", default=1025)
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = False
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Магазин <shop@example.com>")
