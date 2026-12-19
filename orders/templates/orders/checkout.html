@@ -1,40 +1,25 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Магазин{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="{% url 'catalog:product_list' %}">Магазин</a>
-        <form class="d-flex me-auto" action="{% url 'catalog:product_list' %}" method="get">
-            <input class="form-control me-2" type="search" name="q" placeholder="Поиск товаров"
-                   value="{{ request.GET.q }}">
-        </form>
-        <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link" href="{% url 'cart:detail' %}">Корзина{% if cart_count %} <span class="badge bg-success">{{ cart_count }}</span>{% endif %}</a></li>
-            {% if user.is_authenticated %}
-            <li class="nav-item"><span class="nav-link">{{ user.username }}</span></li>
-            <li class="nav-item">
-                <form action="{% url 'logout' %}" method="post">{% csrf_token %}
-                    <button class="btn btn-link nav-link">Выйти</button>
-                </form>
-            </li>
-            {% else %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Войти</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'signup' %}">Регистрация</a></li>
-            {% endif %}
-        </ul>
-    </div>
-</nav>
-<main class="container">
-    {% for message in messages %}
-    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">{{ message }}</div>
-    {% endfor %}
-    {% block content %}{% endblock %}
-</main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Оформление заказа</h1>
+<div class="row">
+  <div class="col-md-7">
+    <form method="post">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-success mt-3">Подтвердить заказ</button>
+    </form>
+  </div>
+  <div class="col-md-5">
+    <h2 class="h5">Ваш заказ</h2>
+    <ul class="list-group mb-2">
+      {% for item in items %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ item.product.name }} × {{ item.quantity }}</span>
+          <span>{{ item.total|floatformat:"2g" }} ₽</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="small text-muted">Курьер — 500 ₽, бесплатно от 5 000 ₽. Скидка по промокоду и стоимость доставки посчитаются при подтверждении.</p>
+  </div>
+</div>
+{% endblock %}
