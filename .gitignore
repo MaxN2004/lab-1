@@ -6,3 +6,8 @@ db.sqlite3
 .idea/
 media/
 staticfiles/
+.coverage
+htmlcov/
+docker compose up -d --build
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report
