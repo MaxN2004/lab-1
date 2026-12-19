@@ -13,4 +13,5 @@ class User(AbstractUser):
         verbose_name="Карточка сотрудника",
     )
 
+
 # Create your models here.
