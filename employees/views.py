@@ -3,14 +3,16 @@ import logging
 from rest_framework import viewsets
 
 from .models import Department, Employee
+from .permissions import StrictDjangoModelPermissions
 from .serializers import DepartmentSerializer, EmployeeSerializer
 
 logger = logging.getLogger(__name__)
 
 
 class EmployeeViewSet(viewsets.ModelViewSet):
-    queryset = Employee.objects.select_related("department")
+    queryset = Employee.objects.select_related("department").order_by("full_name")
     serializer_class = EmployeeSerializer
+    permission_classes = [StrictDjangoModelPermissions]
 
     def perform_create(self, serializer):
         employee = serializer.save()
