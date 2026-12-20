@@ -19,4 +19,9 @@ urlpatterns = [
         views.WishlistRemoveView.as_view(),
         name="wishlist_remove",
     ),
+    path(
+        "product/<slug:slug>/notify/",
+        views.StockNotifySubscribeView.as_view(),
+        name="stock_notify",
+    ),
 ]

@@ -31,6 +31,17 @@
       <button class="btn btn-outline-danger">В избранное</button>
     </form>
     {% endif %}
+    {% if not product.in_stock %}
+    <form method="post" action="{% url 'catalog:stock_notify' product.slug %}" class="mt-3" style="max-width:360px">
+      {% csrf_token %}
+      <label class="form-label">Сообщить о поступлении</label>
+      <div class="d-flex gap-2">
+        <input type="email" name="email" class="form-control" placeholder="you@example.com"
+               value="{{ user.email|default:'' }}" required>
+        <button class="btn btn-outline-primary text-nowrap">Сообщить</button>
+      </div>
+    </form>
+    {% endif %}
     <p>{{ product.description|linebreaksbr }}</p>
   </div>
 </div>
