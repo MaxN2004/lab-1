@@ -2,6 +2,7 @@ from django import forms
 
 from .models import Order
 from .services import OrderError, get_valid_promo
+from .validators import normalize_phone
 
 
 class CheckoutForm(forms.ModelForm):
@@ -20,6 +21,9 @@ class CheckoutForm(forms.ModelForm):
             except OrderError as error:
                 raise forms.ValidationError(str(error)) from error
         return code
+
+    def clean_phone(self):
+        return normalize_phone(self.cleaned_data["phone"])
 
     def clean(self):
         cleaned = super().clean()
