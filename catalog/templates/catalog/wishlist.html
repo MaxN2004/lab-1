@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Избранное{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Избранное</h1>
+{% if items %}
+<table class="table bg-white">
+  <thead><tr><th>Товар</th><th>Цена</th><th>Наличие</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+  <tr>
+    <td>
+      <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+      {% if not item.product.is_active %}
+      <span class="badge bg-secondary">нет в продаже</span>
+      {% endif %}
+    </td>
+    <td>{{ item.product.price|floatformat:"2g" }} ₽</td>
+    <td>{% if item.product.in_stock %}В наличии: {{ item.product.stock }}{% else %}Нет в наличии{% endif %}</td>
+    <td>
+      <form method="post" action="{% url 'catalog:wishlist_remove' item.product.pk %}">{% csrf_token %}
+        <button class="btn btn-sm btn-link text-danger">удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>В избранном пока ничего нет. <a href="{% url 'catalog:product_list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

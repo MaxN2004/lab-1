@@ -175,4 +175,69 @@ class Review(models.Model):
         return f"{self.product}: {self.rating}★ от {self.author}"
 
 
+class WishlistItem(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="wishlist_items",
+        verbose_name="Покупатель",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="wishlist_items",
+        verbose_name="Товар",
+    )
+    created_at = models.DateTimeField("Добавлен", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "товар в избранном"
+        verbose_name_plural = "избранное"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"], name="unique_wishlist_user_product"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.product}"
+
+
+class StockNotification(models.Model):
+    """Подписка на поступление товара."""
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="stock_notifications",
+        verbose_name="Товар",
+    )
+    email = models.EmailField("Email")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="stock_notifications",
+        verbose_name="Пользователь",
+    )
+    is_notified = models.BooleanField("Уведомлён", default=False)
+    created_at = models.DateTimeField("Создана", auto_now_add=True)
+    notified_at = models.DateTimeField("Уведомлён в", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "подписка на поступление"
+        verbose_name_plural = "подписки на поступление"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "email"], name="unique_stock_notification_product_email"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.email} → {self.product}"
+
+
 # Create your models here.

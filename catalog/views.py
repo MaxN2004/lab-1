@@ -6,7 +6,12 @@ from django.views.generic import DetailView, ListView
 
 from .filters import ProductFilter
 from .forms import ReviewForm
-from .models import Category, Product, Review
+from .models import Category, Product, Review, WishlistItem
+from .services import (
+    add_to_wishlist,
+    remove_from_wishlist,
+    subscribe_stock_notification,
+)
 
 
 class ProductListView(ListView):
@@ -67,4 +72,64 @@ class ReviewCreateView(LoginRequiredMixin, View):
             messages.success(request, "Спасибо за отзыв!")
         else:
             messages.error(request, "Отзыв не сохранён: проверьте оценку и текст.")
+        return redirect(product)
+
+
+class WishlistView(LoginRequiredMixin, ListView):
+    template_name = "catalog/wishlist.html"
+    context_object_name = "items"
+
+    def get_queryset(self):
+        return (
+            WishlistItem.objects.filter(user=self.request.user)
+            .select_related("product")
+            .order_by("-created_at")
+        )
+
+
+class WishlistAddView(LoginRequiredMixin, View):
+    def post(self, request, product_id):
+        product = get_object_or_404(Product, pk=product_id)
+        try:
+            _, created = add_to_wishlist(request.user, product)
+        except ValueError as error:
+            messages.error(request, str(error))
+        else:
+            if created:
+                messages.success(request, f"«{product.name}» добавлен в избранное.")
+            else:
+                messages.info(request, f"«{product.name}» уже в избранном.")
+        return redirect(request.POST.get("next") or product.get_absolute_url())
+
+
+class WishlistRemoveView(LoginRequiredMixin, View):
+    def post(self, request, product_id):
+        product = get_object_or_404(Product, pk=product_id)
+        remove_from_wishlist(request.user, product)
+        messages.success(request, f"«{product.name}» удалён из избранного.")
+        return redirect("catalog:wishlist")
+
+
+class StockNotifySubscribeView(View):
+    def post(self, request, slug):
+        product = get_object_or_404(Product.objects.active(), slug=slug)
+        email = (request.POST.get("email") or "").strip().lower()
+        if not email and request.user.is_authenticated:
+            email = (request.user.email or "").strip().lower()
+        if not email:
+            messages.error(request, "Укажите email.")
+            return redirect(product)
+        try:
+            _, created = subscribe_stock_notification(
+                product,
+                email,
+                user=request.user if request.user.is_authenticated else None,
+            )
+        except ValueError as error:
+            messages.error(request, str(error))
+        else:
+            if created:
+                messages.success(request, "Мы сообщим, когда товар появится.")
+            else:
+                messages.info(request, "Вы уже подписаны на этот товар.")
         return redirect(product)

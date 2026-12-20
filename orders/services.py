@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 
 from catalog.models import Product
+from catalog.services import notify_stock_arrived
 
 from .models import Order, OrderItem, OrderStatusLog, PromoCode
 from .notifications import send_order_placed, send_status_changed
@@ -116,6 +117,8 @@ def change_status(order, new_status, *, by, comment=""):
     if new_status == Order.Status.CANCELLED:
         for item in order.items.all():
             Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+        product = Product.objects.get(pk=item.product_id)
+        notify_stock_arrived(product)
 
     old_status = order.status
     order.status = new_status

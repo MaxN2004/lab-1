@@ -37,6 +37,7 @@ urlpatterns = [
     path("cart/", include("cart.urls")),
     path("orders/", include("orders.urls")),
     path("", include("catalog.urls")),
+    path("api/wishlist/", include("catalog.wishlist_api")),
 ]
 
 

@@ -5,8 +5,9 @@ from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 
 from .filters import ProductFilter
-from .models import Category, Product, Review
+from .models import Category, Product, Review, WishlistItem
 from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
+from .services import add_to_wishlist, remove_from_wishlist
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -49,6 +50,46 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             raise serializers.ValidationError("Вы уже оставили отзыв на этот товар.")
         serializer.save(product=product, author=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class WishlistItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    product_slug = serializers.CharField(source="product.slug", read_only=True)
+    price = serializers.DecimalField(
+        source="product.price", max_digits=10, decimal_places=2, read_only=True
+    )
+
+    class Meta:
+        model = WishlistItem
+        fields = ["id", "product", "product_name", "product_slug", "price", "created_at"]
+        read_only_fields = ["id", "product_name", "product_slug", "price", "created_at"]
+
+
+class WishlistViewSet(viewsets.ModelViewSet):
+    serializer_class = WishlistItemSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            WishlistItem.objects.filter(user=self.request.user)
+            .select_related("product")
+            .order_by("-created_at")
+        )
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        product = serializer.validated_data["product"]
+        try:
+            item, created = add_to_wishlist(request.user, product)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=400)
+        return Response(self.get_serializer(item).data, status=201 if created else 200)
+
+    def destroy(self, request, *args, **kwargs):
+        item = self.get_object()
+        remove_from_wishlist(request.user, item.product)
+        return Response(status=204)
 
 
 router = DefaultRouter()
