@@ -25,6 +25,11 @@
       <input type="hidden" name="next" value="{{ request.path }}">
       <button class="btn btn-success text-nowrap">В корзину</button>
     </form>
+    <form method="post" action="{% url 'catalog:wishlist_add' product.pk %}" class="d-inline">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button class="btn btn-outline-danger">В избранное</button>
+    </form>
     {% endif %}
     <p>{{ product.description|linebreaksbr }}</p>
   </div>

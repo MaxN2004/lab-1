@@ -175,4 +175,33 @@ class Review(models.Model):
         return f"{self.product}: {self.rating}★ от {self.author}"
 
 
+class WishlistItem(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="wishlist_items",
+        verbose_name="Покупатель",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="wishlist_items",
+        verbose_name="Товар",
+    )
+    created_at = models.DateTimeField("Добавлен", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "товар в избранном"
+        verbose_name_plural = "избранное"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"], name="unique_wishlist_user_product"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.product}"
+
+
 # Create your models here.
