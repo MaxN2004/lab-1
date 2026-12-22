@@ -1,16 +1,29 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { productQuery } from '../api/queries'
+import { categoriesQuery, productQuery } from '../api/queries'
 import Reviews from '../components/Reviews'
+import { categoryBreadcrumbs } from '../lib/categoryTree'
 import { formatPrice } from '../lib/format'
 
 export default function ProductPage() {
     const { slug } = useParams() as { slug: string }
     const { data: product } = useSuspenseQuery(productQuery(slug))
+    const { data: categories } = useQuery(categoriesQuery())
+    const crumbs = categoryBreadcrumbs(categories ?? [], product.category.slug)
 
     return (
         <article className="details">
-            <Link to={`/?category=${product.category.slug}`}>← {product.category.name}</Link>
+            <nav aria-label="Хлебные крошки">
+                <Link to="/">Каталог</Link>
+                {crumbs.map((category) => (
+                    <span key={category.slug}>
+            {' / '}
+                        <Link to={`/?category=${encodeURIComponent(category.slug)}`}>
+              {category.name}
+            </Link>
+          </span>
+                ))}
+            </nav>
             <h1>{product.name}</h1>
             <img className="product-image" src={product.image ?? '/no-image.svg'} alt={product.name} />
             <p className="muted">Артикул {product.sku}</p>

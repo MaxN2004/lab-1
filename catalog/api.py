@@ -1,7 +1,10 @@
+from django.contrib.postgres.search import TrigramSimilarity
+from django.urls import path
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import permissions, serializers, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 
@@ -9,6 +12,10 @@ from .filters import ProductFilter
 from .models import Category, Product, Review, WishlistItem
 from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
 from .services import add_to_wishlist, remove_from_wishlist
+
+
+class SuggestSerializer(serializers.Serializer):
+    suggestion = serializers.CharField(allow_null=True)
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -56,6 +63,26 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    parameters=[OpenApiParameter("q", OpenApiTypes.STR, OpenApiParameter.QUERY)],
+    responses=SuggestSerializer,
+)
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def suggest(request):
+    q = (request.query_params.get("q") or "").strip()
+    if not q:
+        return Response({"suggestion": None})
+    product = (
+        Product.objects.active()
+        .annotate(sim=TrigramSimilarity("name", q))
+        .filter(sim__gt=0.2)
+        .order_by("-sim")
+        .first()
+    )
+    return Response({"suggestion": product.name if product else None})
+
+
 class WishlistItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_slug = serializers.CharField(source="product.slug", read_only=True)
@@ -100,4 +127,6 @@ router = DefaultRouter()
 router.register("categories", CategoryViewSet)
 router.register("products", ProductViewSet, basename="product")
 
-urlpatterns = router.urls
+urlpatterns = router.urls + [
+    path("suggest/", suggest, name="catalog-suggest"),
+]

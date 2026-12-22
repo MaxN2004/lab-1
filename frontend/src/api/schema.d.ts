@@ -172,6 +172,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/suggest/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_suggest_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/departments/": {
         parameters: {
             query?: never;
@@ -615,6 +631,9 @@ export interface components {
             /** Отзыв */
             text: string;
         };
+        Suggest: {
+            suggestion: string | null;
+        };
         /**
          * @description * `new` - Новый
          *     * `confirmed` - Подтверждён
@@ -969,6 +988,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    catalog_suggest_retrieve: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggest"];
                 };
             };
         };

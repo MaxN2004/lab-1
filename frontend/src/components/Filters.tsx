@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { orderingOptions } from '../lib/catalogParams'
-
-const SEARCH_DELAY = 300
+import { useDebouncedParam } from '../lib/useDebouncedParam'
 
 export default function Filters() {
     const [searchParams, setSearchParams] = useSearchParams()
-    const [query, setQuery] = useState(searchParams.get('q') ?? '')
-    const searchTimer = useRef<number | undefined>(undefined)
-
-    useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+    const [query, setQuery] = useDebouncedParam('q')
+    const [priceMin, setPriceMin] = useDebouncedParam('price_min')
+    const [priceMax, setPriceMax] = useDebouncedParam('price_max')
 
     function update(name: string, value: string) {
         setSearchParams(
@@ -24,25 +21,19 @@ export default function Filters() {
         )
     }
 
-    function handleSearch(value: string) {
-        setQuery(value)
-        window.clearTimeout(searchTimer.current)
-        searchTimer.current = window.setTimeout(() => update('q', value.trim()), SEARCH_DELAY)
-    }
-
     return (
         <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
             <label>
                 Поиск
-                <input type="search" value={query} onChange={(e) => handleSearch(e.target.value)} />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
             <label>
                 Цена от
                 <input
                     type="number"
                     min={0}
-                    defaultValue={searchParams.get('price_min') ?? ''}
-                    onBlur={(e) => update('price_min', e.target.value)}
+                    value={priceMin}
+                    onChange={(e) => setPriceMin(e.target.value)}
                 />
             </label>
             <label>
@@ -50,8 +41,8 @@ export default function Filters() {
                 <input
                     type="number"
                     min={0}
-                    defaultValue={searchParams.get('price_max') ?? ''}
-                    onBlur={(e) => update('price_max', e.target.value)}
+                    value={priceMax}
+                    onChange={(e) => setPriceMax(e.target.value)}
                 />
             </label>
             <label className="inline">
