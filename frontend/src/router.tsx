@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type LoaderFunctionArgs } from 'react-router'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
 import { parseCatalogParams } from './lib/catalogParams'
 import { queryClient } from './queryClient'
@@ -8,7 +8,8 @@ import ProductPage from './routes/ProductPage'
 import RootLayout from './routes/RootLayout'
 import RouteError from './routes/RouteError'
 
-export const router = createBrowserRouter([
+export const routes =
+    ([
     {
         path: '/',
         Component: RootLayout,
@@ -22,7 +23,7 @@ export const router = createBrowserRouter([
             {
                 index: true,
                 Component: CatalogPage,
-                loader: ({ request }) => {
+                loader: ({ request }: LoaderFunctionArgs) => {
                     const query = parseCatalogParams(new URL(request.url).searchParams)
                     void queryClient.prefetchQuery(productsQuery(query))
                     return null
@@ -32,7 +33,7 @@ export const router = createBrowserRouter([
                 path: 'products/:slug',
                 Component: ProductPage,
                 ErrorBoundary: RouteError,
-                loader: async ({ params }) => {
+                loader: async ({ params }: LoaderFunctionArgs) => {
                     await queryClient.ensureQueryData(productQuery(params.slug!))
                     return null
                 },
@@ -41,3 +42,5 @@ export const router = createBrowserRouter([
         ],
     },
 ])
+
+export const router = createBrowserRouter(routes)

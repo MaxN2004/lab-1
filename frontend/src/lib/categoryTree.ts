@@ -14,3 +14,17 @@ export function buildCategoryTree(categories: Category[]): CategoryNode[] {
     }
     return roots
 }
+
+export function categoryBreadcrumbs(
+    categories: Category[],
+    slug: string | null,
+): Category[] {
+    const bySlug = new Map(categories.map((c) => [c.slug, c]))
+    const chain: Category[] = []
+    let current = slug ? bySlug.get(slug) : undefined
+    while (current) {
+        chain.unshift(current)
+        current = current.parent ? bySlug.get(current.parent) : undefined
+    }
+    return chain
+}

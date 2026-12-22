@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render as rtlRender} from '@testing-library/react'
+import { render as rtlRender } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
+import { routes } from '../router'
 
 function LocationProbe() {
     const location = useLocation()
@@ -21,9 +22,28 @@ export function renderRoute(element: ReactNode, initialEntry = '/') {
                     </>
                 ),
             },
+            {
+                path: '/products/:slug',
+                element: (
+                    <>
+                        {element}
+                        <LocationProbe />
+                    </>
+                ),
+            },
         ],
         { initialEntries: [initialEntry] },
     )
+    return rtlRender(
+        <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+        </QueryClientProvider>,
+    )
+}
+
+export function renderAppRouter(initialEntry = '/') {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const router = createMemoryRouter(routes, { initialEntries: [initialEntry] })
     return rtlRender(
         <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />
