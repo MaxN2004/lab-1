@@ -1,3 +1,4 @@
+import AddToCartButton from './AddToCartButton'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import type { Product } from '../api/client'
@@ -30,6 +31,7 @@ export default function ProductCard({ product }: { product: Product }) {
           ★ {product.rating} ({product.reviews_count})
             </p>
             )}
+            <AddToCartButton product={product} />
             </article>
         )
         }
