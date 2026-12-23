@@ -101,6 +101,8 @@ class WishlistViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False) or not self.request.user.is_authenticated:
+            return WishlistItem.objects.none()
         return (
             WishlistItem.objects.filter(user=self.request.user)
             .select_related("product")
