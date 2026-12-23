@@ -9,6 +9,11 @@ from catalog.models import Category, Product
 from orders.models import Order
 
 User = get_user_model()
+CHECKOUT = {
+    "full_name": "Покупатель",
+    "phone": "8 (913) 000-00-00",
+    "email": "b@example.com",
+}
 
 
 class OrderApiTests(APITestCase):
@@ -116,3 +121,24 @@ class OrderApiTests(APITestCase):
         self.assertEqual(response.status_code, 404)
 
         self.assertEqual(Order.objects.get(pk=order_id).status, Order.Status.NEW)
+
+    def test_cancel_without_comment_is_400(self):
+        self.client.force_authenticate(self.buyer)
+        self.client.post("/api/cart/items/", {"product": self.book.pk})
+        order = self.client.post("/api/orders/", {**CHECKOUT, "delivery_method": "pickup"}).data
+        self.client.force_authenticate(self.manager)
+        response = self.client.post(f"/api/orders/{order['id']}/status/", {"status": "cancelled"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("comment", response.data)
+
+    def test_cancel_with_comment_is_200(self):
+        self.client.force_authenticate(self.buyer)
+        self.client.post("/api/cart/items/", {"product": self.book.pk})
+        order = self.client.post("/api/orders/", {**CHECKOUT, "delivery_method": "pickup"}).data
+        self.client.force_authenticate(self.manager)
+        response = self.client.post(
+            f"/api/orders/{order['id']}/status/",
+            {"status": "cancelled", "comment": "Брак"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "cancelled")
