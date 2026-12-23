@@ -8,16 +8,22 @@
 </nav>
 <div class="row">
   <div class="col-md-5 mb-3">
-    {% if product.image %}<img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
-    {% else %}<div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height:300px">нет фото</div>{% endif %}
+    {% if product.image %}
+    <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+    {% else %}
+    <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height:300px">нет фото</div>
+    {% endif %}
   </div>
   <div class="col-md-7">
     <h1 class="h3">{{ product.name }}</h1>
     <p class="text-muted small">Артикул {{ product.sku }}
-      {% if product.rating %}· ★ {{ product.rating|floatformat:1 }} ({{ product.reviews_count }} отз.){% endif %}</p>
+      {% if product.rating %}· ★ {{ product.rating|floatformat:1 }} ({{ product.reviews_count }} отз.){% endif %}
+    </p>
     <p class="fs-3 fw-bold">{{ product.price|floatformat:"2g" }} ₽
-      {% if product.old_price %}<s class="fs-5 text-muted">{{ product.old_price|floatformat:"2g" }} ₽</s>{% endif %}</p>
+      {% if product.old_price %}<s class="fs-5 text-muted">{{ product.old_price|floatformat:"2g" }} ₽</s>{% endif %}
+    </p>
     <p>{% if product.in_stock %}В наличии: {{ product.stock }} шт.{% else %}<span class="text-danger">Нет в наличии</span>{% endif %}</p>
+
     {% if product.in_stock %}
     <form method="post" action="{% url 'cart:add' product.pk %}" class="d-flex gap-2 mb-3" style="max-width:260px">
       {% csrf_token %}
@@ -25,12 +31,14 @@
       <input type="hidden" name="next" value="{{ request.path }}">
       <button class="btn btn-success text-nowrap">В корзину</button>
     </form>
+    {% endif %}
+
     <form method="post" action="{% url 'catalog:wishlist_add' product.pk %}" class="d-inline">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.path }}">
       <button class="btn btn-outline-danger">В избранное</button>
     </form>
-    {% endif %}
+
     {% if not product.in_stock %}
     <form method="post" action="{% url 'catalog:stock_notify' product.slug %}" class="mt-3" style="max-width:360px">
       {% csrf_token %}
@@ -42,6 +50,7 @@
       </div>
     </form>
     {% endif %}
+
     <p>{{ product.description|linebreaksbr }}</p>
   </div>
 </div>
