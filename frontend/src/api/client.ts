@@ -12,6 +12,7 @@ export type CartItem = components['schemas']['CartItem']
 export type Order = components['schemas']['Order']
 export type OrderStatus = components['schemas']['OrderStatusEnum']
 export type CheckoutRequest = components['schemas']['CheckoutRequest']
+export type PriceChange = components['schemas']['PriceChange']
 
 export class ApiError extends Error {
     status: number

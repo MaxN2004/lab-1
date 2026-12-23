@@ -5,12 +5,15 @@ import { categoriesQuery, productQuery } from '../api/queries'
 import Reviews from '../components/Reviews'
 import { categoryBreadcrumbs } from '../lib/categoryTree'
 import { formatPrice } from '../lib/format'
+import { meQuery } from '../auth/session'
+import ReviewForm from '../components/ReviewForm'
 
 export default function ProductPage() {
     const { slug } = useParams() as { slug: string }
     const { data: product } = useSuspenseQuery(productQuery(slug))
     const { data: categories } = useQuery(categoriesQuery())
     const crumbs = categoryBreadcrumbs(categories ?? [], product.category.slug)
+    const { data: me } = useQuery(meQuery())
 
     return (
         <article className="details">
@@ -39,6 +42,13 @@ export default function ProductPage() {
             <p>{product.description}</p>
             <h2>Отзывы ({product.reviews_count})</h2>
             <Reviews slug={slug} />
+            {me ? (
+                <ReviewForm slug={slug} />
+            ) : (
+                <p className="muted">
+                    <Link to={`/login?next=/products/${slug}`}>Войдите</Link>, чтобы оставить отзыв.
+                </p>
+            )}
         </article>
     )
 }
