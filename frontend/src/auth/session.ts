@@ -21,6 +21,7 @@ export const meQuery = () =>
 function resetUserData() {
     queryClient.setQueryData(meQuery().queryKey, null)
     queryClient.removeQueries({ queryKey: ['cart'] })
+    queryClient.removeQueries({ queryKey: ['cart', 'price_changes'] })
     queryClient.removeQueries({ queryKey: ['orders'] })
 }
 
@@ -30,22 +31,39 @@ export async function login(username: string, password: string) {
     const { data, error, response } = await api.POST('/api/auth/token/', {
         body: { username, password },
     })
-    // в схеме у /api/auth/token/ не описаны ответы с ошибкой, поэтому error имеет тип never:
-    // проверяем наличие данных
     if (!data) {
         throw response.status === 401
             ? toApiError(response, { detail: 'Неверное имя пользователя или пароль' })
             : toApiError(response, error)
     }
     tokens.save(data)
+
+    // Чистим старую корзину и старые price_changes ДО setQueryData:
+    // removeQueries по префиксу ['cart'] удаляет и ['cart', 'price_changes'],
+    // поэтому вызывать его после setQueryData нельзя.
+    queryClient.removeQueries({ queryKey: ['cart'] })
+
     const items = guestCart.items()
     if (items.length > 0) {
-        await api.POST('/api/cart/merge/', {
-            body: { items: items.map((item) => ({ product: item.product_id, quantity: item.quantity })) },
+        const merge = await api.POST('/api/cart/merge/', {
+            body: {
+                items: items.map((item) => ({
+                    product: item.product_id,
+                    quantity: item.quantity,
+                    price: item.price, // снимок цены из localStorage
+                })),
+            },
         })
+        if (!merge.data) {
+            throw toApiError(merge.response, await merge.response.json().catch(() => null))
+        }
+        queryClient.setQueryData(['cart', 'price_changes'], merge.data.price_changes ?? [])
         guestCart.clear()
+    } else {
+        // Вход без merge: старые сообщения о сдвиге цены не должны всплыть
+        queryClient.setQueryData(['cart', 'price_changes'], [])
     }
-    queryClient.removeQueries({ queryKey: ['cart'] })
+
     await queryClient.invalidateQueries({ queryKey: meQuery().queryKey })
 }
 

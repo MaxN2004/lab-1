@@ -427,6 +427,13 @@ export interface components {
             /** Format: decimal */
             total: string;
         };
+        CartMergeResponse: {
+            items: components["schemas"]["CartItem"][];
+            count: number;
+            /** Format: decimal */
+            total: string;
+            price_changes: components["schemas"]["PriceChange"][];
+        };
         Category: {
             readonly id: number;
             /** Название */
@@ -503,6 +510,8 @@ export interface components {
         MergeLineRequest: {
             product: number;
             quantity: number;
+            /** Format: decimal */
+            price?: string | null;
         };
         MergeRequest: {
             items: components["schemas"]["MergeLineRequest"][];
@@ -684,6 +693,14 @@ export interface components {
         PatchedWishlistItemRequest: {
             /** Товар */
             product?: number;
+        };
+        PriceChange: {
+            product_id: number;
+            name: string;
+            /** Format: decimal */
+            old_price: string;
+            /** Format: decimal */
+            new_price: string;
         };
         Product: {
             readonly id: number;
@@ -1011,7 +1028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Cart"];
+                    "application/json": components["schemas"]["CartMergeResponse"];
                 };
             };
         };

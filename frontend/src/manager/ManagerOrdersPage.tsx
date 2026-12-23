@@ -4,6 +4,7 @@ import { api, toApiError, type Order, type OrderStatus } from '../api/client'
 import { ordersQuery } from '../api/orders'
 import { formatDate, formatPrice } from '../lib/format'
 import { statusLabels, transitionLabels } from '../lib/statuses'
+import Pagination from '../components/Pagination'
 
 const statuses = Object.keys(statusLabels) as OrderStatus[]
 
@@ -86,13 +87,16 @@ export default function ManagerOrdersPage() {
             ) : data.results.length === 0 ? (
                 <p className="muted">Заказов нет.</p>
             ) : (
-                <table className={isPlaceholderData ? 'table stale' : 'table'}>
-                    <tbody>
-                    {data.results.map((order) => (
-                        <OrderRow key={order.id} order={order} />
-                    ))}
-                    </tbody>
-                </table>
+                <>
+                    <table className={isPlaceholderData ? 'table stale' : 'table'}>
+                        <tbody>
+                        {data.results.map((order) => (
+                            <OrderRow key={order.id} order={order} />
+                        ))}
+                        </tbody>
+                    </table>
+                    <Pagination count={data.count} basePath="/manager/orders" />
+                </>
             )}
         </section>
     )

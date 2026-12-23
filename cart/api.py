@@ -41,10 +41,27 @@ class QuantitySerializer(serializers.Serializer):
 class MergeLineSerializer(serializers.Serializer):
     product = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1, max_value=99)
+    price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, required=False, allow_null=True
+    )
 
 
 class MergeSerializer(serializers.Serializer):
     items = MergeLineSerializer(many=True)
+
+
+class PriceChangeSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField()
+    name = serializers.CharField()
+    old_price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    new_price = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+
+class CartMergeResponseSerializer(serializers.Serializer):
+    items = CartItemSerializer(many=True)
+    count = serializers.IntegerField()
+    total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    price_changes = PriceChangeSerializer(many=True)
 
 
 def cart_response(request, cart):
@@ -100,19 +117,33 @@ class CartMergeView(GenericAPIView):
 
     serializer_class = MergeSerializer
 
-    @extend_schema(responses=CartSerializer)
+    @extend_schema(request=MergeSerializer, responses=CartMergeResponseSerializer)
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lines = serializer.validated_data["items"]
         products = Product.objects.active().in_bulk([line["product"] for line in lines])
         cart = get_cart(request, create=True)
+        price_changes = []
         with transaction.atomic():
             for line in lines:
                 product = products.get(line["product"])
-                if product is not None:  # снятые с продажи товары просто пропускаем
-                    add_to_cart(cart, product, line["quantity"])
-        return cart_response(request, cart)
+                if product is None:
+                    continue
+                if line.get("price") is not None and line["price"] != product.price:
+                    price_changes.append(
+                        {
+                            "product_id": product.pk,
+                            "name": product.name,
+                            "old_price": line["price"],
+                            "new_price": product.price,
+                        }
+                    )
+                add_to_cart(cart, product, line["quantity"])
+        cart = type(cart).objects.prefetch_related("items__product").get(pk=cart.pk)
+        data = CartSerializer(cart, context={"request": request}).data
+        data["price_changes"] = PriceChangeSerializer(price_changes, many=True).data
+        return Response(data)
 
 
 urlpatterns = [

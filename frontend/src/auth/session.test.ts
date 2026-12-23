@@ -35,7 +35,16 @@ test('при входе гостевая корзина переносится �
 
     await login('buyer', 'secret')
 
-    expect(merged).toEqual({ items: [{ product: 7, quantity: 2 }] })
+    const product = makeProduct({ id: 7, stock: 5 })
+    guestCart.add(product)
+    guestCart.add(product)
+
+    await login('buyer', 'secret')
+
+    expect(merged).toEqual({
+        items: [{ product: 7, quantity: 2, price: product.price }],
+    })
+    expect(guestCart.items()).toEqual([])
     expect(guestCart.items()).toEqual([])
 })
 
