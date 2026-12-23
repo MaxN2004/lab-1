@@ -324,3 +324,8 @@ button.secondary {
     border: 1px solid var(--success);
     border-radius: 8px;
 }
+
+.footer {
+    padding: 16px 24px;
+    font-size: 13px;
+}
