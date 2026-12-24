@@ -5,6 +5,14 @@ from rest_framework import serializers
 from .models import Order, OrderItem, OrderStatusLog
 from .validators import normalize_phone
 
+# Приоритет переходов: основное действие первым, «Отменить» — последним
+TRANSITION_ORDER = {
+    "confirmed": 1,
+    "shipped": 2,
+    "delivered": 3,
+    "cancelled": 99,
+}
+
 
 class OrderItemSerializer(serializers.ModelSerializer):
     total = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -64,7 +72,10 @@ class OrderSerializer(serializers.ModelSerializer):
         user = self._user()
         if user is None or not user.has_perm("orders.change_order"):
             return []
-        return sorted(Order.TRANSITIONS[order.status])
+        return sorted(
+            Order.TRANSITIONS[order.status],
+            key=lambda status: TRANSITION_ORDER.get(status, 50),
+        )
 
     def get_can_cancel(self, order) -> bool:
         user = self._user()

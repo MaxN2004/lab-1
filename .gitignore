@@ -14,3 +14,4 @@ docker compose exec web coverage report
 .env.prod
 nginx/certs/
 backups/
+lighthouse-*.json
