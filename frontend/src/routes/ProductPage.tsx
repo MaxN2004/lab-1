@@ -1,12 +1,14 @@
-import AddToCartButton from '../components/AddToCartButton'
+import { lazy, Suspense } from 'react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { categoriesQuery, productQuery } from '../api/queries'
+import AddToCartButton from '../components/AddToCartButton'
 import Reviews from '../components/Reviews'
 import { categoryBreadcrumbs } from '../lib/categoryTree'
 import { formatPrice } from '../lib/format'
 import { meQuery } from '../auth/session'
-import ReviewForm from '../components/ReviewForm'
+
+const ReviewForm = lazy(() => import('../components/ReviewForm'))
 
 export default function ProductPage() {
     const { slug } = useParams() as { slug: string }
@@ -21,11 +23,11 @@ export default function ProductPage() {
                 <Link to="/">Каталог</Link>
                 {crumbs.map((category) => (
                     <span key={category.slug}>
-            {' / '}
+                        {' / '}
                         <Link to={`/?category=${encodeURIComponent(category.slug)}`}>
-              {category.name}
-            </Link>
-          </span>
+                            {category.name}
+                        </Link>
+                    </span>
                 ))}
             </nav>
             <h1>{product.name}</h1>
@@ -43,7 +45,9 @@ export default function ProductPage() {
             <h2>Отзывы ({product.reviews_count})</h2>
             <Reviews slug={slug} />
             {me ? (
-                <ReviewForm slug={slug} />
+                <Suspense fallback={<p className="muted">Загрузка формы…</p>}>
+                    <ReviewForm slug={slug} />
+                </Suspense>
             ) : (
                 <p className="muted">
                     <Link to={`/login?next=/products/${slug}`}>Войдите</Link>, чтобы оставить отзыв.

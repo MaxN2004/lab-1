@@ -71,6 +71,14 @@ services:
     depends_on:
       web:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --no-check-certificate https://localhost/healthz/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    environment:
+      SUPPORT_PHONE: ${SUPPORT_PHONE:-+7 800 000-00-00}
 
   mailpit:
     image: axllent/mailpit

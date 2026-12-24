@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { PriceChange } from '../api/client'
 import { formatPrice } from '../lib/format'
 import { useCart } from './useCart'
+import { preload } from '../lib/preload'
 
 export default function CartPage() {
     const cart = useCart()
@@ -79,7 +80,7 @@ export default function CartPage() {
                 </p>
             )}
 
-            <Link className="button" to="/checkout">
+            <Link className="button" to="/checkout" onMouseEnter={() => void preload.checkout()}>
                 Оформить заказ
             </Link>
         </section>

@@ -99,8 +99,17 @@ class SpaApiTests(APITestCase):
         self.assertTrue(order["can_cancel"])
         self.client.force_authenticate(self.manager)
         detail = self.client.get(f"/api/orders/{order['id']}/").data
-        self.assertEqual(detail["allowed_transitions"], ["cancelled", "confirmed"])
+        self.assertEqual(detail["allowed_transitions"], ["confirmed", "cancelled"])
         self.assertFalse(detail["can_cancel"])
+
+    def test_allowed_transitions_primary_first(self):
+        self.client.force_authenticate(self.buyer)
+        self.client.post("/api/cart/items/", {"product": self.book.pk})
+        order = self.client.post("/api/orders/", {**CHECKOUT, "delivery_method": "pickup"}).data
+        self.client.force_authenticate(self.manager)
+        detail = self.client.get(f"/api/orders/{order['id']}/").data
+        self.assertEqual(detail["allowed_transitions"][0], "confirmed")
+        self.assertEqual(detail["allowed_transitions"][-1], "cancelled")
 
 
 class SchemaContractTests(SimpleTestCase):

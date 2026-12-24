@@ -4,12 +4,14 @@ import { logout, meQuery } from '../auth/session'
 import { useCart } from '../cart/useCart'
 import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
+import { preload } from '../lib/preload'
 
 export default function RootLayout() {
     const navigation = useNavigation()
     const navigate = useNavigate()
     const { data: me } = useQuery(meQuery())
     const cart = useCart()
+    const supportPhone = window.__CONFIG__?.supportPhone
 
     return (
         <>
@@ -41,7 +43,9 @@ export default function RootLayout() {
                             </button>
                         </>
                     ) : (
-                        <NavLink to="/login">Войти</NavLink>
+                        <NavLink to="/login"  onMouseEnter={() => void preload.login()}>
+                            Войти
+                        </NavLink>
                     )}
                 </nav>
             </header>
@@ -55,6 +59,7 @@ export default function RootLayout() {
             </div>
             <footer className="footer muted">
                 Версия {import.meta.env.VITE_APP_VERSION ?? 'dev'}
+                {supportPhone && <> · Поддержка: {supportPhone}</>}
             </footer>
         </>
     )
